@@ -38,3 +38,14 @@
 .fx-end-s{margin-top:12px;font-size:19px;color:#f2f4f8}
 @keyframes fxPop{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
 @media (prefers-reduced-motion:reduce){.fx-banner,.fx-veil,.fx-card,.fx-end,.fx-sprite,.fx-cardwrap{animation:none!important;transition:none!important}}
+
+#timer,#voteProg{margin-left:10px;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px;white-space:nowrap}
+#timer{background:#22314f;color:#ffe3a1;border:1px solid #f2c87966}
+#timer.urgent{background:#5a1f24;color:#ffd0c8;border-color:#e0675a;animation:fxPulse 1s ease-in-out infinite}
+#voteProg{background:#1f3a2c;color:#c8f2d6;border:1px solid #5fbf8a66}
+@keyframes fxPulse{50%{transform:scale(1.06)}}
+.autoBox{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:6px;padding-left:10px;border-left:1px solid #ffffff22}
+#autoBtn.on{background:#e9b85c;color:#1a1408;box-shadow:0 0 0 2px #ffe3a155}
+.autoSecL{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:#dfe5ee}
+#autoSec{min-height:40px;border-radius:10px;padding:4px 8px;background:#101826;color:#fff;border:1px solid #ffffff33;font-size:15px}
+@media (prefers-reduced-motion:reduce){#timer.urgent{animation:none}}

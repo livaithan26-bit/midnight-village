@@ -79,6 +79,7 @@ window.fxDraw=function(now,dt){
 
 /* ---------- 상태 변화 감지 ---------- */
 window.onFx=function(prev,st){
+  if(st)st.endAt=st.endsIn?performance.now()+st.endsIn:0;
   if(!st||!prev)return;
   // 탈락: 살아 있던 사람이 쓰러지면 유령
   const before=new Map((prev.roster||[]).map(p=>[p.id,p]));
@@ -96,4 +97,17 @@ window.onFx=function(prev,st){
   else if(ph==='end'){veil('day');endScreen(st)}
   else if(ph==='lobby'){layer.querySelectorAll('.fx-end,.fx-cardwrap').forEach(e=>e.remove())}
 };
+/* ---------- 자동 진행 남은 시간 · 투표 진행 · 선생님 버튼 ---------- */
+const $id=id=>document.getElementById(id);
+const sel=$id('autoSec');if(sel)sel.onchange=()=>{try{send({t:'autoSec',sec:Number(sel.value)})}catch(e){}};
+setInterval(()=>{if(typeof S==='undefined'||!S)return;
+  const tm=$id('timer'),vp=$id('voteProg');
+  const left=S.endAt?Math.max(0,Math.ceil((S.endAt-performance.now())/1000)):0;
+  if(tm){tm.hidden=!S.endAt;if(S.endAt){tm.textContent=left>0?'다음 단계까지 '+left+'초':'곧 넘어가요';tm.classList.toggle('urgent',left<=5)}}
+  if(vp){const on=S.phase==='vote';vp.hidden=!on;if(on)vp.textContent='투표 '+(S.voteCount||0)+' / '+(S.aliveCount||0)+'명'}
+  const ab=$id('autoBtn');if(ab){ab.textContent='자동 진행 '+(S.auto?'켜짐':'꺼짐');ab.classList.toggle('on',!!S.auto)}
+  if(sel&&document.activeElement!==sel)sel.value=String(S.autoSec||30);
+  const eb=$id('extendBtn');if(eb)eb.disabled=!S.endAt;
+},250);
+
 })();
