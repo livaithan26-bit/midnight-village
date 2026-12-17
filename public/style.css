@@ -49,3 +49,8 @@
 .autoSecL{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:#dfe5ee}
 #autoSec{min-height:40px;border-radius:10px;padding:4px 8px;background:#101826;color:#fff;border:1px solid #ffffff33;font-size:15px}
 @media (prefers-reduced-motion:reduce){#timer.urgent{animation:none}}
+
+.ghostMsg{color:#c9b8ff;font-style:italic;background:#2a2346;border-left:3px solid #9b86ff;padding:3px 8px;border-radius:6px;margin:2px 0}
+#chatForm.ghostForm input{border-color:#9b86ff;background:#1d1830}
+#chatForm.ghostForm button{background:#7d68e0;color:#fff}
+#chatForm button{white-space:nowrap}

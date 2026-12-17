@@ -57,7 +57,7 @@ const ghosts=[],sparks=[],confs=[];
 const cc=el('canvas','fx-confetti');layer.append(cc);const cx=cc.getContext('2d');
 function fitConf(){cc.width=innerWidth;cc.height=innerHeight}fitConf();addEventListener('resize',fitConf);
 function confetti(colors){if(reduce)return;for(let i=0;i<160;i++)confs.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:5+Math.random()*6,c:colors[i%colors.length],life:1})}
-function burst(x,y,color,n=26){if(reduce)n=8;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=1.5+Math.random()*3.2;sparks.push({x,y:y-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2.2,life:1,c:color,s:2+Math.random()*3})}}
+function burst(x,y,color,n=26,fast=false){if(reduce)n=Math.min(n,8);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(fast?1:1.5)+Math.random()*(fast?1.6:3.2);sparks.push({x,y:y-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(fast?.8:2.2),life:fast?.7:1,decay:fast?.12:.022,c:color,s:fast?1.5+Math.random()*1.5:2+Math.random()*3})}}
 function star(g,x,y,r){g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.38:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fill()}
 
 window.fxDraw=function(now,dt){
@@ -67,7 +67,7 @@ window.fxDraw=function(now,dt){
     ctx.save();ctx.globalAlpha=.75*(1-t);ctx.filter='grayscale(1) brightness(1.7) blur(0.4px)';ctx.translate(g.x+wob,g.y-rise);ctx.drawImage(sp,-w/2,-h,w,h);ctx.restore();
     ctx.save();ctx.globalAlpha=.5*(1-t);ctx.fillStyle='#dfe8ff';ctx.beginPath();ctx.ellipse(g.x,g.y,22*(1-t),7*(1-t),0,0,Math.PI*2);ctx.fill();ctx.restore()}
   // 반짝이
-  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.12*dt;p.life-=.022*dt;if(p.life<=0){sparks.splice(i,1);continue}
+  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.12*dt;p.life-=(p.decay||.022)*dt;if(p.life<=0){sparks.splice(i,1);continue}
     ctx.save();ctx.globalAlpha=p.life;ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=8;star(ctx,p.x,p.y,p.s*1.6);ctx.restore()}
   // 내 캐릭터가 오늘 임무 건물 쪽을 가리키는 은은한 빛줄기
   if(S&&S.phase==='day'&&!S.teacher&&S.task!=null&&!S.used){const b=World.buildings[S.task];const pulse=.5+.5*Math.sin(now/300);
@@ -85,7 +85,8 @@ window.onFx=function(prev,st){
   const before=new Map((prev.roster||[]).map(p=>[p.id,p]));
   for(const p of st.roster||[]){const b=before.get(p.id);if(b&&b.alive&&!p.alive){const pos=positions.get(p.id);if(pos)ghosts.push({x:pos.x,y:pos.y,skin:p.skin,t0:performance.now()})}}
   // 임무·능력 사용
-  if(!st.teacher&&!prev.used&&st.used){const pos=positions.get(st.me);if(pos){if(st.phase==='day'){burst(pos.x,pos.y,'#ffd86b');toast('임무 완료! 마을에 힘을 보탰어요.')}else burst(pos.x,pos.y,(ROLE[st.role]||{}).color||'#fff',14)}}
+  if(!st.teacher&&!prev.used&&st.used){const pos=positions.get(st.me);if(pos){if(st.phase==='day'){burst(pos.x,pos.y,'#ffd86b');toast('임무 완료! 마을에 힘을 보탰어요.')}else burst(pos.x,pos.y,(ROLE[st.role]||{}).color||'#fff',6,true)}}
+  if(!st.teacher){const wasMe=(prev.roster||[]).find(p=>p.id===st.me),nowMe=(st.roster||[]).find(p=>p.id===st.me);if(wasMe&&wasMe.alive&&nowMe&&!nowMe.alive&&st.phase!=='end')setTimeout(()=>banner('유령이 되었어요','탈락한 친구들끼리만 보이는 유령 대화를 쓸 수 있어요.\n살아 있는 친구에게 비밀을 알려 주면 안 돼요!','night'),3600)}
   if(prev.phase===st.phase)return;
   const ph=st.phase;
   if(prev.phase==='lobby'&&ph==='night'){veil('night');if(!st.teacher&&st.role)roleCard(st);else banner((st.round||1)+'일차 밤','역할이 배정되었어요','night');return}
